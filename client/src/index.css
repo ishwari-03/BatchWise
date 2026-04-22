@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #6366F1;
+  --color-primary-dark: #4F46E5;
+  --color-accent: #10B981;
+  --color-background: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-border: #E2E8F0;
+  --color-text-primary: #1E293B;
+  --color-text-secondary: #64748B;
+  --color-text-muted: #94A3B8;
+  --font-sans: 'Inter', sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary-dark transition-colors font-medium;
+  }
+  
+  .btn-secondary {
+    @apply border border-border text-text-secondary px-4 py-2 rounded-lg hover:bg-slate-50 transition-colors font-medium;
+  }
+
+  .card {
+    @apply bg-surface rounded-xl border border-border p-4 hover:shadow-md transition-shadow;
+  }
+
+  .input-field {
+    @apply w-full border border-border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:border-transparent focus:ring-primary bg-surface;
+  }
+
+  .badge {
+    @apply text-xs font-medium px-2.5 py-0.5 rounded-full whitespace-nowrap;
+  }
+}
+
+@layer utilities {
+  .bg-grid-pattern {
+    background-image: linear-gradient(to right, rgb(226 232 240 / 0.5) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(226 232 240 / 0.5) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  @keyframes marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-100%); }
+  }
+
+  .animate-marquee {
+    animation: marquee 30s linear infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .animate-float {
+    animation: float 4s ease-in-out infinite;
+  }
+}
