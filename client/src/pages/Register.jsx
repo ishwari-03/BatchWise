@@ -6,6 +6,7 @@ import useAuthStore from '../store/authStore';
 
 const Register = () => {
   const { register, handleSubmit, formState: { errors } } = useForm();
+  const [role, setRole] = useState('student');
   const [serverError, setServerError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -17,7 +18,8 @@ const Register = () => {
     try {
       const res = await registerApi({
         ...data,
-        batch: Number(data.batch)
+        batch: Number(data.batch),
+        role: role
       });
       setAuth(res.user, res.token);
       navigate('/feed');
@@ -31,12 +33,30 @@ const Register = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md bg-surface p-8 rounded-2xl shadow-sm border border-border">
+        {/* ... Header content ... */}
         <div className="flex flex-col items-center mb-8">
           <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-2xl mb-4">
             B
           </div>
           <h1 className="text-2xl font-bold text-text-primary">Create an account</h1>
           <p className="text-text-secondary mt-2">Join your campus community</p>
+        </div>
+
+        <div className="flex bg-slate-100 p-1 rounded-xl mb-6">
+          <button 
+            type="button"
+            className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${role === 'student' ? 'bg-white shadow-sm text-primary' : 'text-text-secondary'}`}
+            onClick={() => setRole('student')}
+          >
+            Student
+          </button>
+          <button 
+            type="button"
+            className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${role === 'tpo' ? 'bg-white shadow-sm text-primary' : 'text-text-secondary'}`}
+            onClick={() => setRole('tpo')}
+          >
+            TPO
+          </button>
         </div>
 
         {serverError && (

@@ -19,6 +19,23 @@ const usePostStore = create((set) => ({
     totalPages: data.totalPages,
     currentPage: data.currentPage
   }),
+
+  upvotePost: (postId, userId) => set((state) => ({
+    posts: state.posts.map(p => {
+      if (p._id === postId) {
+        const alreadyUpvoted = p.upvotes?.includes(userId);
+        const upvotes = alreadyUpvoted 
+          ? p.upvotes.filter(uid => uid !== userId) 
+          : [...(p.upvotes || []), userId];
+        return {
+          ...p,
+          upvotes,
+          upvoteCount: alreadyUpvoted ? p.upvoteCount - 1 : p.upvoteCount + 1
+        };
+      }
+      return p;
+    })
+  })),
   
   setFilter: (key, value) => set((state) => ({
     filters: { ...state.filters, [key]: value, page: 1 }

@@ -1,17 +1,24 @@
 import React from 'react';
 import { NavLink, Link } from 'react-router-dom';
-import { Home, Compass, Users, User, PlusSquare, MapPin } from 'lucide-react';
-
-const navItems = [
-  { icon: Home, label: 'General Feed', path: '/feed' },
-  { icon: MapPin, label: 'Campus Feed', path: '/campus' },
-  { icon: Compass, label: 'Explore', path: '/explore' },
-  { icon: Users, label: 'Communities', path: '/communities' },
-  { icon: PlusSquare, label: 'Post Experience', path: '/posts/new' },
-  { icon: User, label: 'Profile', path: '/profile' }
-];
+import { Home, Compass, Users, User, PlusSquare, MapPin, Building2, LayoutDashboard } from 'lucide-react';
+import useAuthStore from '../../store/authStore';
 
 const Sidebar = () => {
+  const { user } = useAuthStore();
+  
+  const navItems = [
+    { icon: Home, label: 'General Feed', path: '/feed' },
+    { icon: MapPin, label: 'Campus Feed', path: '/campus' },
+    { icon: Compass, label: 'Explore', path: '/explore' },
+    { icon: Users, label: 'Communities', path: '/communities' },
+  ];
+
+  if (user?.role === 'tpo' || user?.role === 'admin') {
+    navItems.push({ icon: LayoutDashboard, label: 'TPO Dashboard', path: '/tpo-dashboard' });
+  }
+
+  navItems.push({ icon: User, label: 'Profile', path: '/profile' });
+
   return (
     <div className="h-full py-6 px-4 flex flex-col gap-2">
       <div className="flex-1 space-y-2">

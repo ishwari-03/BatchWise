@@ -1,6 +1,6 @@
 import express from 'express';
 import { body } from 'express-validator';
-import { register, login, getMe, updateProfile } from '../controllers/auth.controller.js';
+import { register, login, getMe, updateProfile, getAllStudents, updatePlacementStatus } from '../controllers/auth.controller.js';
 import { verifyToken } from '../middleware/auth.middleware.js';
 
 const router = express.Router();
@@ -19,5 +19,7 @@ router.post('/login', [
 
 router.get('/me', verifyToken, getMe);
 router.put('/profile', verifyToken, updateProfile);
+router.get('/students', verifyToken, getAllStudents);
+router.put('/students/:userId/placement', verifyToken, updatePlacementStatus);
 
 export default router;

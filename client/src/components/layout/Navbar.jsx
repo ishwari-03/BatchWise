@@ -1,10 +1,16 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
 import { LogOut, User } from 'lucide-react';
 
 const Navbar = () => {
   const { user, logout } = useAuthStore();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    window.location.replace('/');
+  };
 
   return (
     <nav className="h-16 bg-surface border-b border-border fixed top-0 w-full z-10 flex items-center px-4 md:px-6 justify-between">
@@ -28,7 +34,7 @@ const Navbar = () => {
             {user.avatar || user.name?.charAt(0).toUpperCase()}
           </Link>
 
-          <button onClick={logout} className="p-2 text-text-muted hover:text-rose-500 transition-colors" title="Logout">
+          <button onClick={handleLogout} className="p-2 text-text-muted hover:text-rose-500 transition-colors" title="Logout">
             <LogOut size={20} />
           </button>
         </div>

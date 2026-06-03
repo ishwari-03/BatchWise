@@ -29,3 +29,8 @@ export const getUserComments = async () => {
   const { data } = await api.get('/posts/comments/me');
   return data.data;
 };
+
+export const getUserPosts = async () => {
+  const { data } = await api.get('/posts/me');
+  return data.data;
+};

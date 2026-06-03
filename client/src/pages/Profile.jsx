@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import useAuthStore from '../store/authStore';
-import { getPosts, getUserComments } from '../api/posts.api'; 
+import { getUserPosts, getUserComments } from '../api/posts.api'; 
 import { updateProfile } from '../api/auth.api';
 import { Settings, Award, MessageSquare, BookOpen, X, Check, Loader2, ArrowRight } from 'lucide-react';
 import PostCard from '../components/posts/PostCard';
@@ -33,12 +33,11 @@ const Profile = () => {
       setLoading(true);
       try {
         const [postsData, commentsData] = await Promise.all([
-          getPosts({}),
+          getUserPosts(),
           getUserComments()
         ]);
         
-        const userPosts = postsData.posts.filter(p => p.author?._id === user?.id || p.author?._id === user?._id);
-        setPosts(userPosts);
+        setPosts(postsData.posts);
         setComments(commentsData);
       } catch (error) {
         console.error(error);

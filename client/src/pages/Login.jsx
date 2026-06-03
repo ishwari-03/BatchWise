@@ -6,6 +6,7 @@ import useAuthStore from '../store/authStore';
 
 const Login = () => {
   const { register, handleSubmit, formState: { errors } } = useForm();
+  const [role, setRole] = useState('student');
   const [serverError, setServerError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ const Login = () => {
     setLoading(true);
     setServerError('');
     try {
-      const res = await login(data);
+      const res = await login({ ...data, role });
       setAuth(res.user, res.token);
       navigate('/feed');
     } catch (error) {
@@ -36,6 +37,23 @@ const Login = () => {
           <p className="text-text-secondary mt-2">Enter your details to sign in</p>
         </div>
 
+        <div className="flex bg-slate-100 p-1 rounded-xl mb-6">
+          <button 
+            type="button"
+            className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${role === 'student' ? 'bg-white shadow-sm text-primary' : 'text-text-secondary'}`}
+            onClick={() => setRole('student')}
+          >
+            Student
+          </button>
+          <button 
+            type="button"
+            className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${role === 'tpo' ? 'bg-white shadow-sm text-primary' : 'text-text-secondary'}`}
+            onClick={() => setRole('tpo')}
+          >
+            TPO
+          </button>
+        </div>
+
         {serverError && (
           <div className="bg-rose-50 text-rose-600 p-3 rounded-lg text-sm mb-6 text-center">
             {serverError}
@@ -48,7 +66,7 @@ const Login = () => {
             <input
               type="email"
               className="input-field"
-              placeholder="student@college.edu"
+              placeholder={role === 'student' ? "student@college.edu" : "tpo.name@college.edu"}
               {...register('email', { required: 'Email is required' })}
             />
             {errors.email && <p className="text-rose-500 text-xs mt-1">{errors.email.message}</p>}

@@ -8,12 +8,14 @@ import {
   deletePost,
   toggleUpvote,
   addComment,
-  getUserComments
+  getUserComments,
+  getUserPosts
 } from '../controllers/post.controller.js';
 
 const router = express.Router();
 
 router.get('/', getPosts);
+router.get('/me', verifyToken, getUserPosts);
 router.get('/comments/me', verifyToken, getUserComments);
 router.post('/', verifyToken, createPost);
 router.get('/:id', getPostById);

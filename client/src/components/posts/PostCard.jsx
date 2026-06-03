@@ -1,7 +1,10 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import { ArrowBigUp, MessageSquare, Building2, User } from 'lucide-react';
+import useAuthStore from '../../store/authStore';
+import usePostStore from '../../store/postStore';
+import { toggleUpvote } from '../../api/posts.api';
 
 const typeColors = {
   experience: 'bg-indigo-100 text-indigo-700',
@@ -10,8 +13,47 @@ const typeColors = {
   discussion: 'bg-rose-100 text-rose-700'
 };
 
-const PostCard = ({ post, onUpvote }) => {
-  const isUpvoted = false; // We will integrate with real store later or pass as prop
+const PostCard = ({ post }) => {
+  const { user } = useAuthStore();
+  const { upvotePost } = usePostStore();
+  
+  const [upvotes, setUpvotes] = useState(post.upvotes || []);
+  const [upvoteCount, setUpvoteCount] = useState(post.upvoteCount || 0);
+
+  useEffect(() => {
+    setUpvotes(post.upvotes || []);
+    setUpvoteCount(post.upvoteCount || 0);
+  }, [post]);
+
+  const isUpvoted = upvotes.includes(user?.id || user?._id);
+
+  const handleUpvoteClick = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) return;
+    const userId = user.id || user._id;
+    
+    // Optimistic update
+    const alreadyUpvoted = upvotes.includes(userId);
+    setUpvotes(prev => alreadyUpvoted ? prev.filter(uid => uid !== userId) : [...prev, userId]);
+    setUpvoteCount(prev => alreadyUpvoted ? prev - 1 : prev + 1);
+
+    // Sync with global store if the post list is in the store
+    upvotePost?.(post._id, userId);
+
+    try {
+      const res = await toggleUpvote(post._id);
+      setUpvoteCount(res.upvoteCount);
+      setUpvotes(prev => res.upvoted ? (prev.includes(userId) ? prev : [...prev, userId]) : prev.filter(uid => uid !== userId));
+    } catch (error) {
+      console.error('Failed to toggle upvote', error);
+      // Revert local state
+      setUpvotes(post.upvotes || []);
+      setUpvoteCount(post.upvoteCount || 0);
+      // Revert store state
+      upvotePost?.(post._id, userId);
+    }
+  };
   
   return (
     <div className="card mb-4 group cursor-pointer hover:border-primary/30">
@@ -69,16 +111,13 @@ const PostCard = ({ post, onUpvote }) => {
 
         <div className="flex items-center gap-1">
           <button 
-            onClick={(e) => {
-              e.preventDefault();
-              onUpvote?.(post._id);
-            }}
+            onClick={handleUpvoteClick}
             className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${
               isUpvoted ? 'text-primary bg-primary/10' : 'text-text-muted hover:bg-slate-100 hover:text-text-primary'
             }`}
           >
             <ArrowBigUp size={18} className={isUpvoted ? 'fill-current' : ''} />
-            <span className="text-xs font-medium">{post.upvoteCount}</span>
+            <span className="text-xs font-medium">{upvoteCount}</span>
           </button>
           
           <div className="flex items-center gap-1 px-2 py-1 text-text-muted">

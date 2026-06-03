@@ -232,3 +232,17 @@ export const getUserComments = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getUserPosts = async (req, res, next) => {
+  try {
+    const posts = await Post.find({ author: req.user.id })
+      .populate('company', 'name slug')
+      .populate('author', 'name college batch avatar')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    res.status(200).json({ success: true, data: { posts } });
+  } catch (error) {
+    next(error);
+  }
+};

@@ -31,7 +31,7 @@ export const register = async (req, res, next) => {
     await user.save();
 
     const token = jwt.sign(
-      { id: user._id, role: user.role },
+      { id: user._id, role: user.role, college: user.college },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
     );
@@ -42,7 +42,9 @@ export const register = async (req, res, next) => {
       email: user.email,
       college: user.college,
       role: user.role,
-      karma: user.karma
+      karma: user.karma,
+      batch: user.batch,
+      branch: user.branch
     };
 
     res.status(201).json({ success: true, token, user: userData, message: 'Registration successful' });
@@ -71,7 +73,7 @@ export const login = async (req, res, next) => {
     }
 
     const token = jwt.sign(
-      { id: user._id, role: user.role },
+      { id: user._id, role: user.role, college: user.college },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
     );
@@ -82,7 +84,9 @@ export const login = async (req, res, next) => {
       email: user.email,
       college: user.college,
       role: user.role,
-      karma: user.karma
+      karma: user.karma,
+      batch: user.batch,
+      branch: user.branch
     };
 
     res.status(200).json({ success: true, token, user: userData, message: 'Login successful' });
@@ -145,6 +149,57 @@ export const updateProfile = async (req, res, next) => {
     };
 
     res.status(200).json({ success: true, data: userData, message: 'Profile updated successfully' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getAllStudents = async (req, res, next) => {
+  try {
+    const filter = { role: 'student' };
+    if (req.user.role === 'tpo') {
+      filter.college = req.user.college;
+    }
+
+    const students = await User.find(filter)
+      .select('-password')
+      .populate('placedAt', 'name')
+      .sort({ name: 1 })
+      .lean();
+
+    res.status(200).json({ success: true, data: students });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updatePlacementStatus = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+    const { isPlaced, companyId, packageLpa } = req.body;
+
+    // Check if the current user is a TPO or Admin
+    if (req.user.role !== 'tpo' && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Not authorized' });
+    }
+
+    const userToUpdate = await User.findById(userId);
+    if (!userToUpdate) {
+      return res.status(404).json({ success: false, message: 'Student not found' });
+    }
+
+    // TPO can only update students from their own college
+    if (req.user.role === 'tpo' && userToUpdate.college !== req.user.college) {
+      return res.status(403).json({ success: false, message: 'Not authorized for this college' });
+    }
+
+    userToUpdate.isPlaced = isPlaced;
+    userToUpdate.placedAt = companyId || undefined;
+    userToUpdate.package = packageLpa || undefined;
+
+    await userToUpdate.save();
+
+    res.status(200).json({ success: true, data: userToUpdate, message: 'Placement status updated' });
   } catch (error) {
     next(error);
   }

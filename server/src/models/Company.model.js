@@ -7,6 +7,9 @@ const companySchema = new mongoose.Schema({
   industry: { type: String },
   rolesOffered: [{ type: String }],
   logo: { type: String },
+  status: { type: String, enum: ['upcoming', 'visited', 'ongoing'], default: 'visited' },
+  visitingDate: { type: Date },
+  college: { type: String }, // To keep track of campus-specific drives
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
 }, {
   timestamps: true

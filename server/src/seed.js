@@ -37,6 +37,7 @@ const userData = [
   { name: 'Ishita Bose',       email: 'ishita@mit.edu',   college: 'MIT Pune',       branch: 'Information Technology',  batch: 2023, role: 'senior' },
   { name: 'Aditya Rane',       email: 'aditya@pict.edu',  college: 'PICT Pune',      branch: 'Computer Engineering',    batch: 2025, role: 'student' },
   { name: 'Neha Gupta',        email: 'neha@coep.edu',    college: 'COEP Pune',      branch: 'Information Technology',  batch: 2024, role: 'senior' },
+  { name: 'Prof. Sandeep Rawat', email: 'sandeep.tpo@pict.edu', college: 'PICT Pune', branch: 'Computer Engineering', batch: 2024, role: 'tpo' },
 ]
 
 const companyData = [

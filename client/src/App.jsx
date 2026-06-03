@@ -13,6 +13,7 @@ import Profile from './pages/Profile';
 import CompanyDetail from './pages/CompanyDetail';
 import Communities from './pages/Communities';
 import CampusFeed from './pages/CampusFeed';
+import TPODashboard from './pages/TPODashboard';
 import Layout from './components/layout/Layout';
 import { Toaster } from 'react-hot-toast';
 
@@ -45,6 +46,7 @@ const App = () => {
           <Route path="/profile" element={<Profile />} />
           <Route path="/communities" element={<Communities />} />
           <Route path="/campus" element={<CampusFeed />} />
+          <Route path="/tpo-dashboard" element={<TPODashboard />} />
           <Route path="/companies/:id" element={<CompanyDetail />} />
         </Route>
       </Routes>

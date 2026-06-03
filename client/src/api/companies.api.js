@@ -14,3 +14,8 @@ export const createCompany = async (companyData) => {
   const { data } = await api.post('/companies', companyData);
   return data.data;
 };
+
+export const updateCompany = async (id, companyData) => {
+  const { data } = await api.put(`/companies/${id}`, companyData);
+  return data.data;
+};

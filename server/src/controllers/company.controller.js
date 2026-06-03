@@ -77,7 +77,7 @@ export const getCompanyById = async (req, res, next) => {
 
 export const createCompany = async (req, res, next) => {
   try {
-    const { name, description, industry, rolesOffered } = req.body;
+    const { name, description, industry, rolesOffered, status, visitingDate, college } = req.body;
 
     const existingCompany = await Company.findOne({ name });
     if (existingCompany) {
@@ -92,6 +92,9 @@ export const createCompany = async (req, res, next) => {
       description,
       industry,
       rolesOffered,
+      status: status || 'visited',
+      visitingDate,
+      college: college || (req.user.role === 'tpo' ? req.user.college : undefined),
       logo: name.charAt(0).toUpperCase(),
       createdBy: req.user.id
     });
@@ -99,6 +102,35 @@ export const createCompany = async (req, res, next) => {
     await company.save();
 
     res.status(201).json({ success: true, data: company, message: 'Company created' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateCompany = async (req, res, next) => {
+  try {
+    const { name, description, industry, rolesOffered, status, visitingDate, college } = req.body;
+    
+    const company = await Company.findById(req.params.id);
+    if (!company) {
+      return res.status(404).json({ success: false, message: 'Company not found' });
+    }
+
+    if (name) {
+      company.name = name;
+      company.slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+    }
+    
+    if (description) company.description = description;
+    if (industry) company.industry = industry;
+    if (rolesOffered) company.rolesOffered = rolesOffered;
+    if (status) company.status = status;
+    if (visitingDate) company.visitingDate = visitingDate;
+    if (college) company.college = college;
+
+    await company.save();
+
+    res.status(200).json({ success: true, data: company, message: 'Company updated' });
   } catch (error) {
     next(error);
   }
